@@ -1,5 +1,5 @@
 {
-  "versao": 283,
+  "versao": 284,
   "data": "2026-11-28",
-  "descricao": "Enquadramento recomendado: legenda das situacoes (ATUALIZAR, CONFERIR, SEM IBS/CBS NO DOCUMENTO, CORRETO e as tres do Tratamento IBS/CBS), com o que representa, quando aparece e o que fazer; legenda tambem no Excel e na impressao"
+  "descricao": "Cabecalho das colunas congelado em todas as tabelas quando a tela e rolada; Dashboard com o titulo e o resumo da carga em branco sobre faixa azul e a explicacao do quadro 2. Enquadramento recomendado consolidado"
 }

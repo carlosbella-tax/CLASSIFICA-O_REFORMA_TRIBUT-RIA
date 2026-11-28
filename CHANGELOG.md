@@ -5,6 +5,11 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V284 — 2026-11-28
+
+- Cabecalho das colunas congelado em todas as tabelas: quando a tela e rolada e o cabecalho passaria para baixo da barra do titulo, uma faixa fixa logo abaixo dela repete o cabecalho (inclusive o de duas linhas, ENTRADAS e SAIDAS), coluna por coluna, acompanha a rolagem horizontal e sai com o fim da tabela; o clique na faixa vale como clique no cabecalho; a faixa nao entra na impressao nem nas exportacoes
+- Dashboard: titulo e resumo da carga em branco sobre faixa azul; titulos dos quadros 1 e 2 em branco sobre azul e subtitulos do quadro 2 legiveis (estavam brancos sobre fundo branco); explicacao do que o quadro 2. Enquadramento recomendado consolidado apresenta, para que serve e como ler
+
 ## V283 — 2026-11-28
 
 - Enquadramento recomendado: legenda das situacoes (ATUALIZAR, CONFERIR, SEM IBS/CBS NO DOCUMENTO, CORRETO e as tres do Tratamento IBS/CBS), com o que representa, quando aparece e o que fazer; legenda tambem no Excel e na impressao
