@@ -5,6 +5,13 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V285 — 2026-11-30
+
+- Impressao em PDF sem texto por cima de texto. No Dashboard, a tabela Analise de IBS/CBS - NCM e NBS saia com o texto de uma coluna impresso sobre a coluna vizinha e com a ultima coluna cortada na borda da folha: a tabela tem colunas de largura fixa e a preparacao da impressao punha cada celula em uma linha so. Agora, ao imprimir, as tabelas de colunas fixas e qualquer tabela em que uma celula nao comporte o proprio conteudo passam a distribuir a largura das colunas pelo conteudo e a quebrar o texto dentro da celula, em palavras inteiras; se ainda assim nao couber na largura da folha, a tabela e reduzida na proporcao necessaria.
+- O quadro com tabela mais alta que a folha deixa de ser empurrado inteiro para a pagina seguinte (isso deixava parte da pagina anterior em branco): a tabela continua nas paginas seguintes com o cabecalho repetido.
+- So muda a folha impressa. A tela, o Excel e os valores nao sao alterados; as folhas montadas a parte (Excel/PDF das telas e Apuracao da CBS) e a legenda das situacoes ficam como estavam.
+- Teste novo tests/v285-impressao-sem-sobreposicao.mjs, incluindo uma conferencia no Chrome com o estilo real do sistema.
+
 ## V284 — 2026-11-28
 
 - Cabecalho das colunas congelado em todas as tabelas: quando a tela e rolada e o cabecalho passaria para baixo da barra do titulo, uma faixa fixa logo abaixo dela repete o cabecalho (inclusive o de duas linhas, ENTRADAS e SAIDAS), coluna por coluna, acompanha a rolagem horizontal e sai com o fim da tabela; o clique na faixa vale como clique no cabecalho; a faixa nao entra na impressao nem nas exportacoes

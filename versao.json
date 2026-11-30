@@ -1,5 +1,5 @@
 {
-  "versao": 284,
-  "data": "2026-11-28",
-  "descricao": "Cabecalho das colunas congelado em todas as tabelas quando a tela e rolada; Dashboard com o titulo e o resumo da carga em branco sobre faixa azul e a explicacao do quadro 2. Enquadramento recomendado consolidado"
+  "versao": 285,
+  "data": "2026-11-30",
+  "descricao": "Impressao em PDF sem texto por cima de texto: no Dashboard, a tabela Analise de IBS/CBS - NCM e NBS e as demais tabelas de colunas fixas passam a quebrar o texto dentro da celula ao imprimir; quadro com tabela longa continua na pagina seguinte sem deixar a anterior em branco"
 }
