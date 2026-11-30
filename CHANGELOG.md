@@ -5,6 +5,15 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V286 — 2026-11-30
+
+- Empresa informada e periodo dos documentos em toda impressao e em todo Excel: campo novo Periodo dos documentos carregados na primeira tela; nome, CNPJ, regime tributario e periodo na primeira pagina de toda impressao em PDF e na primeira planilha de todo Excel
+- Campo novo na primeira tela, ao lado do regime tributario: Periodo dos documentos carregados. Nao e digitado: mostra a data de emissao mais antiga e a mais recente dos documentos carregados (XML, PDF, SPED Fiscal e EFD Contribuicoes) e acompanha a carga. Sem carga mostra Nenhum documento carregado; com documentos sem data, Data de emissao nao identificada. O periodo nunca e inventado.
+- Impressao em PDF: as telas impressas direto (Dashboard, Enquadramento recomendado, Validacao por CNAE, Apuracao da CBS pelo Ctrl+P) e a Consulta NCM/NBS nao traziam a empresa, ou traziam so na segunda pagina; agora saem com uma faixa no alto da primeira pagina com nome, CNPJ, regime tributario e periodo. As folhas montadas a parte (Excel/PDF das telas e Apuracao da CBS) ja traziam a empresa e ganham o quadro do periodo.
+- Excel: a primeira planilha de todo arquivo passa a trazer tambem o regime tributario e o periodo dos documentos.
+- Correcao: o botao Baixar Excel no computador (tela Carregar XML/PDF) nao gerava arquivo porque lia um campo de UF que nao existe mais na tela; volta a gerar, com a mesma primeira planilha de identificacao.
+- A empresa e sempre a informada na primeira tela; nome e CNPJ de emitente ou destinatario dos documentos nao entram no lugar dela. As planilhas de dados e os valores nao mudam.
+
 ## V285 — 2026-11-30
 
 - Impressao em PDF sem texto por cima de texto. No Dashboard, a tabela Analise de IBS/CBS - NCM e NBS saia com o texto de uma coluna impresso sobre a coluna vizinha e com a ultima coluna cortada na borda da folha: a tabela tem colunas de largura fixa e a preparacao da impressao punha cada celula em uma linha so. Agora, ao imprimir, as tabelas de colunas fixas e qualquer tabela em que uma celula nao comporte o proprio conteudo passam a distribuir a largura das colunas pelo conteudo e a quebrar o texto dentro da celula, em palavras inteiras; se ainda assim nao couber na largura da folha, a tabela e reduzida na proporcao necessaria.

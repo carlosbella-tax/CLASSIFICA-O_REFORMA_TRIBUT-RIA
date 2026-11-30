@@ -18,7 +18,7 @@ ${P}{background:#fff!important;margin:0!important;padding:0!important;height:aut
 #v271-folha .v271-cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F26B21;padding-bottom:6px;margin-bottom:10px}
 #v271-folha .v271-cab h1{margin:0;font:700 19px system-ui;color:#0F2A4A}
 #v271-folha .v271-marca{font:800 20px system-ui;color:#0F2A4A}#v271-folha .v271-marca i{font-style:normal;color:#F26B21}
-#v271-folha .v271-emp{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:10px}
+#v271-folha .v271-emp{display:grid;grid-template-columns:2fr 1fr 1fr 1.35fr;gap:8px;margin-bottom:10px}
 #v271-folha .v271-emp div,#v271-folha .v271-kpis div{border:1px solid #C6C6C6;padding:6px 9px;break-inside:avoid}
 #v271-folha label{display:block;font:600 10px system-ui;color:#525252;text-transform:uppercase;letter-spacing:.04em}
 #v271-folha .v271-emp b{font:600 13px system-ui}
@@ -43,6 +43,7 @@ ${P}{background:#fff!important;margin:0!important;padding:0!important;height:aut
     return {
       empresa:($('empresa')&&$('empresa').value||'').trim(),cnpj:($('cnpjEmpresa')&&$('cnpjEmpresa').value||'').trim(),
       regime:reg&&reg.selectedIndex>0?reg.options[reg.selectedIndex].text.trim():'',
+      periodoDocumentos:window.classificadorV286?window.classificadorV286.periodo().texto:'',   /* V286 */
       kpis:[...document.querySelectorAll('#v260-kpis .v260-kpi')].map(k=>({rotulo:(k.querySelector('label')||{}).textContent||'',valor:(k.querySelector('b')||{}).textContent||'',nota:(k.querySelector('small')||{}).textContent||''})),
       descricao:hint?hint.textContent.trim():'',
       periodo:sel&&sel.selectedIndex>=0?sel.options[sel.selectedIndex].text.trim():'Todos os períodos',
@@ -52,7 +53,7 @@ ${P}{background:#fff!important;margin:0!important;padding:0!important;height:aut
   function montar(d,agora){
     const tira=h=>String(h||'').replace(/\sid="[^"]*"/g,'');   /* a cópia não repete os id da tela */
     return '<div class="v271-cab"><h1>Apuração assistida da CBS</h1><span class="v271-marca">Tax<i>Advice</i></span></div>'
-      +'<div class="v271-emp"><div><label>Nome da empresa</label><b>'+esc(d.empresa||'Não informado')+'</b></div><div><label>CNPJ da empresa</label><b>'+esc(d.cnpj||'Não informado')+'</b></div><div><label>Regime tributário</label><b>'+esc(d.regime||'Não informado')+'</b></div></div>'
+      +'<div class="v271-emp"><div><label>Nome da empresa</label><b>'+esc(d.empresa||'Não informado')+'</b></div><div><label>CNPJ da empresa</label><b>'+esc(d.cnpj||'Não informado')+'</b></div><div><label>Regime tributário</label><b>'+esc(d.regime||'Não informado')+'</b></div><div><label>Período dos documentos carregados</label><b>'+esc(d.periodoDocumentos||'Nenhum documento carregado')+'</b></div></div>'
       +(d.kpis.length?'<div class="v271-kpis">'+d.kpis.map(k=>'<div><label>'+esc(k.rotulo)+'</label><b>'+esc(k.valor)+'</b><small>'+esc(k.nota)+'</small></div>').join('')+'</div>':'')
       +(d.descricao?'<p class="v271-desc">'+esc(d.descricao)+'</p>':'')
       +'<h2>Apuração da CBS</h2><p class="v271-periodo">Período de apuração: <b>'+esc(d.periodo)+'</b></p>'

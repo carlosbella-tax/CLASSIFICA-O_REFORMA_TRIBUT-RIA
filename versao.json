@@ -1,5 +1,5 @@
 {
-  "versao": 285,
+  "versao": 286,
   "data": "2026-11-30",
-  "descricao": "Impressao em PDF sem texto por cima de texto: no Dashboard, a tabela Analise de IBS/CBS - NCM e NBS e as demais tabelas de colunas fixas passam a quebrar o texto dentro da celula ao imprimir; quadro com tabela longa continua na pagina seguinte sem deixar a anterior em branco"
+  "descricao": "Empresa informada e periodo dos documentos em toda impressao e em todo Excel: campo novo Periodo dos documentos carregados na primeira tela; nome, CNPJ, regime tributario e periodo na primeira pagina de toda impressao em PDF e na primeira planilha de todo Excel"
 }

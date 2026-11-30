@@ -4,7 +4,8 @@
   /* V131 — Toda exportação recebe identificação institucional TaxAdvice. */
   function gerarXlsx(nomeArquivo, sheets){
     /* V157 — A primeira planilha identifica o documento como auditoria; a segunda mantém a tabela exportada. */
-    sheets = [['Auditoria Classificação Tributária', [{Empresa: ($('empresa')?.value || 'Empresa não informada'), CNPJ: ($('cnpjEmpresa')?.value || 'Não informado'), Título: 'AUDITORIA — CLASSIFICAÇÃO TRIBUTÁRIA', Sistema: 'Classificação da Reforma Tributária', Consultor: 'Carlos Bella', Telefone: '(11) 99479-7347'}]], ...sheets];
+    /* V286 — A capa traz também o regime tributário informado e o período dos documentos carregados. */
+    sheets = [['Auditoria Classificação Tributária', [window.classificadorV286 ? window.classificadorV286.capaExcel() : {Empresa: ($('empresa')?.value || 'Empresa não informada'), CNPJ: ($('cnpjEmpresa')?.value || 'Não informado'), Título: 'AUDITORIA — CLASSIFICAÇÃO TRIBUTÁRIA', Sistema: 'Classificação da Reforma Tributária', Consultor: 'Carlos Bella', Telefone: '(11) 99479-7347'}]], ...sheets];
     const usados = new Set;
     sheets = sheets.filter(s => s[1] && s[1].length).map(([n, rows]) => {
       let nome = String(n).replace(/[\\\/\?\*\[\]:]/g, '-').slice(0, 31), base = nome, i = 2;

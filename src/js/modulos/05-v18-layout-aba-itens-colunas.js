@@ -121,10 +121,10 @@
         quantidade: $('regimeEmpresa').value || ''
     }, {
         metrica: 'UF de origem selecionada',
-        quantidade: $('ufOrigem').value || 'Conforme XML'
+        quantidade: $('ufOrigem')?.value || 'Conforme XML'   /* V286 — o campo de UF não existe mais na tela; sem ele a exportação parava aqui */
     }, {
         metrica: 'UF de destino selecionada',
-        quantidade: $('ufDestino').value || 'Conforme XML'
+        quantidade: $('ufDestino')?.value || 'Conforme XML'
     }, {
         metrica: 'XMLs selecionados',
         quantidade: state.files.length
@@ -138,7 +138,10 @@
         metrica: 'Erros',
         quantidade: state.errors.length
     }];
+    /* V286 — A primeira planilha identifica a empresa informada, o regime e o período dos documentos carregados. */
+    if (window.classificadorV286) summary.splice(4, 0, {metrica: 'Período dos documentos carregados', quantidade: window.classificadorV286.periodo().texto});
     const sheets = [
+        ['Auditoria Classificação Tributária'.slice(0, 31), window.classificadorV286 ? [window.classificadorV286.capaExcel()] : []],   /* o Excel aceita até 31 caracteres no nome da planilha */
         ['Dashboard', dashboardRows()],
         ['Itens', linhasItensVisao(state.items)],
         ['Regime Tributario', taxRows()],

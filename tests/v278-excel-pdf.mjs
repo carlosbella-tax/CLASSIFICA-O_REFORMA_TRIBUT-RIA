@@ -92,7 +92,7 @@ await teste('tabela larga é dividida em partes de até 12 colunas, repetindo as
 
 await teste('folha traz a empresa informada na primeira tela, o desenvolvedor e não interpreta HTML dos documentos',()=>{
   V.preparar('itens');const t=texto(),e=[...folha().querySelectorAll('.v278-emp b')].map(x=>x.textContent);
-  assert.deepEqual(e,['CLIENTE TESTE LTDA','11.222.333/0001-81','Não informado']);
+  assert.deepEqual(e.slice(0,3),['CLIENTE TESTE LTDA','11.222.333/0001-81','Não informado']);assert.equal(e.length,4);assert.match(e[3],/^\d{2}\/\d{2}\/\d{4} a \d{2}\/\d{2}\/\d{4}$/);   /* V286: 4º quadro, período dos documentos */
   assert.match(t,/Desenvolvedor — Carlos Bella · \+55 11 99479-7347/);assert.match(t,/Emitido em \d{2}\/\d{2}\/\d{4}/);
   assert.match(t,/PRODUTO <b>DE<\/b> TESTE 259/);assert.equal(folha().querySelectorAll('td b').length,0);V.limpar()});
 

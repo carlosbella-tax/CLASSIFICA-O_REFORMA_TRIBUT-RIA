@@ -136,12 +136,13 @@
   }
   function empresa(){
     const reg=$id('regimeEmpresa'),val=id=>($id(id)&&$id(id).value||'').trim();
-    return {nome:val('empresa'),cnpj:val('cnpjEmpresa'),regime:reg&&reg.selectedIndex>0?txt(reg.options[reg.selectedIndex]):''};
+    /* V286 — período dos documentos carregados (da data de emissão mais antiga à mais recente) */
+    return {nome:val('empresa'),cnpj:val('cnpjEmpresa'),regime:reg&&reg.selectedIndex>0?txt(reg.options[reg.selectedIndex]):'',periodo:window.classificadorV286?window.classificadorV286.periodo().texto:''};
   }
   function montar(T,secoes,agora){
     const d=empresa(),ni=v=>esc(v||'Não informado');
     return '<div class="v278-cab"><h1>'+esc(T.titulo)+'</h1><span class="v278-marca">Tax<i>Advice</i></span></div>'
-      +'<div class="v278-emp"><div><label>Nome da empresa</label><b>'+ni(d.nome)+'</b></div><div><label>CNPJ da empresa</label><b>'+ni(d.cnpj)+'</b></div><div><label>Regime tributário</label><b>'+ni(d.regime)+'</b></div></div>'
+      +'<div class="v278-emp"><div><label>Nome da empresa</label><b>'+ni(d.nome)+'</b></div><div><label>CNPJ da empresa</label><b>'+ni(d.cnpj)+'</b></div><div><label>Regime tributário</label><b>'+ni(d.regime)+'</b></div><div><label>Período dos documentos carregados</label><b>'+esc(d.periodo||'Nenhum documento carregado')+'</b></div></div>'
       +secoes.map(s=>'<section class="v278-sec"><h2>'+esc(s.titulo)+' <small>'+inteiro(s.linhas.length)+' linha(s)</small></h2>'+(s.nota?'<p class="v278-nota">'+esc(s.nota)+'</p>':'')+tabelas(s)+'</section>').join('')
       +'<div class="v278-rod"><span>Emitido em '+esc(agora)+'</span><span>Desenvolvedor — Carlos Bella · +55 11 99479-7347</span></div>';
   }
@@ -223,7 +224,7 @@ html body.v219-modo-consulta>#v153-result:not(#_#_#_){margin-top:0!important;mar
 #v278-folha .v278-cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #F26B21;padding-bottom:5px;margin-bottom:8px}
 #v278-folha .v278-cab h1{margin:0!important;font:700 17px system-ui!important;color:#0F2A4A!important}
 #v278-folha .v278-marca{font:800 18px system-ui;color:#0F2A4A}#v278-folha .v278-marca i{font-style:normal;color:#F26B21}
-#v278-folha .v278-emp{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;margin-bottom:10px}
+#v278-folha .v278-emp{display:grid;grid-template-columns:2fr 1fr 1fr 1.35fr;gap:8px;margin-bottom:10px}
 #v278-folha .v278-emp div{border:1px solid #C6C6C6;padding:5px 8px}
 #v278-folha .v278-emp label{display:block;font:600 8.5px system-ui;color:#525252;text-transform:uppercase;letter-spacing:.04em}
 #v278-folha .v278-emp b{font:600 12px system-ui}
