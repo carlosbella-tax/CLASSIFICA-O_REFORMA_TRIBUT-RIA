@@ -70,7 +70,7 @@
   /* ---------- menu lateral ---------- */
   const ref=side.querySelector('[data-v123-key="cte"]')||side.querySelector('[data-v123-key="documentos"]');
   const carga=side.querySelector('[data-v123-key="documentos"]');
-  let ultimo=ref;
+  let ultimo=ref,pedido=0;
   for(const k of Object.keys(TIPOS)){
     const b=document.createElement('button');b.type='button';b.className='v123-link';b.dataset.v123Key=k;b.dataset.v261='1';
     b.appendChild(document.createTextNode(TIPOS[k].nome));const c=document.createElement('small');c.dataset.v261Count=k;c.textContent='0';b.appendChild(c);
@@ -79,7 +79,10 @@
       if(b.classList.contains('v229-locked'))return;
       if(carga)carga.click();else document.querySelector('.tab[data-tab="load"]')?.click();
       modo(k);
+      /* V287 — se a pessoa já clicou em outra tela antes deste acerto rodar (computador ocupado), ele não desfaz a troca */
+      const meu=++pedido;
       setTimeout(()=>{
+        if(meu!==pedido)return;
         if(!painel.classList.contains('active')){modo('xml');return}
         modo(k);
         side.querySelectorAll('.v123-link').forEach(x=>x.classList.toggle('active',x===b));
@@ -93,7 +96,7 @@
     const alvo=e.target&&e.target.closest?e.target:null;if(!alvo)return;
     /* V278 — o clique automático do link de download (Excel, diagnóstico) não é troca de tela */
     if(alvo.closest('[data-v261]')||alvo.closest('#load')||alvo.closest('a[download]'))return;
-    modo('xml');
+    pedido++;modo('xml');
   },true);
 
   function contar(itens){

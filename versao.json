@@ -1,5 +1,5 @@
 {
-  "versao": 286,
+  "versao": 287,
   "data": "2026-11-30",
-  "descricao": "Empresa informada e periodo dos documentos em toda impressao e em todo Excel: campo novo Periodo dos documentos carregados na primeira tela; nome, CNPJ, regime tributario e periodo na primeira pagina de toda impressao em PDF e na primeira planilha de todo Excel"
+  "descricao": "Primeira tela com os quadros das analises: as oito analises saem do menu lateral e viram quadros na tela Carregar XML/PDF, com o nome e o indicador principal; o clique abre a tela completa e o botao Inicio, na barra do titulo, volta aos quadros"
 }

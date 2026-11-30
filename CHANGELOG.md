@@ -5,6 +5,15 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V287 — 2026-11-30
+
+- Primeira tela com os quadros das analises: as oito analises saem do menu lateral e viram quadros na tela Carregar XML/PDF, com o nome e o indicador principal; o clique abre a tela completa e o botao Inicio, na barra do titulo, volta aos quadros
+- Quadros: Base de IBS/CBS (itens e valor), Cálculo 2026 a 2033 por item (IBS + CBS estimados em 2033), Análise por NCM (NCM distintos e em revisão), Apuração assistida da CBS (valor apurado, débitos − créditos), Fornecedores e clientes (emitentes), Validação de atividades por CNAE (CNAEs informados), Enquadramento recomendado (itens) e Dashboard (documentos). Os números são os mesmos das telas; sem documentos carregados o quadro mostra "—" e "Carregue os documentos".
+- Menu lateral fica com Início · Carregar XML/PDF, Consulta NCM e NBS, NF-e, NFS-e, CT-e, SPED Fiscal, EFD Contribuições e o cronograma de alíquotas.
+- Carga acima de 3.000 itens: a projeção e a apuração não são calculadas na primeira tela (o quadro avisa) e aparecem ao abrir a tela.
+- Correção: clicar em outra tela logo depois de abrir SPED Fiscal ou EFD Contribuições não reabre mais a tela da escrituração.
+- Nenhum valor fiscal, Excel ou impressão foi alterado; os quadros e o botão Início não saem na impressão.
+
 ## V286 — 2026-11-30
 
 - Empresa informada e periodo dos documentos em toda impressao e em todo Excel: campo novo Periodo dos documentos carregados na primeira tela; nome, CNPJ, regime tributario e periodo na primeira pagina de toda impressao em PDF e na primeira planilha de todo Excel
