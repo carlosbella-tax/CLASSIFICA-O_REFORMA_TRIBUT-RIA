@@ -5,6 +5,16 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V289 — 2026-12-01
+
+- Relogio do tempo de processamento retirado da tela: o relogio flutuante nao aparece mais durante a carga dos documentos nem na validacao de planilhas
+- O relógio flutuante "Tempo de processamento" não existe mais: não aparece na carga de XML/PDF, SPED Fiscal e EFD Contribuições, na validação de planilhas NCM/NBS nem recolhido na barra do título com a tela rolada.
+- Saíram os módulos do relógio (V262 arrastar, V269 alça e reinício, V280 andar sozinho e V281 recolher ao rolar) e os quatro testes deles; o módulo V155 ficou só com o botão PROCESSAR da Base de IBS/CBS.
+- O andamento e o tempo da carga continuam no quadro de processamento: "Processando X de Y arquivos" e "Concluído: ... em N s".
+- A barra do título não reserva mais espaço para o relógio. A ordem das camadas (barra do título e menu acima dos cabeçalhos das tabelas) foi mantida no módulo novo 146-v289.
+- A posição do relógio que o navegador guardava é apagada na primeira abertura.
+- Nenhum valor fiscal, Excel ou impressão foi alterado.
+
 ## V288 — 2026-12-01
 
 - Analise por NCM/NBS com ano da analise: campo para escolher o ano (2026 a 2033); aliquotas efetivas, IBS + CBS estimado, diferenca, semaforo, resumo, Excel e PDF passam a ser calculados pelo ano escolhido

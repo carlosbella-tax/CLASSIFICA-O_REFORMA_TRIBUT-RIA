@@ -1,5 +1,5 @@
 {
-  "versao": 288,
+  "versao": 289,
   "data": "2026-12-01",
-  "descricao": "Analise por NCM/NBS com ano da analise: campo para escolher o ano (2026 a 2033); aliquotas efetivas, IBS + CBS estimado, diferenca, semaforo, resumo, Excel e PDF passam a ser calculados pelo ano escolhido"
+  "descricao": "Relogio do tempo de processamento retirado da tela: o relogio flutuante nao aparece mais durante a carga dos documentos nem na validacao de planilhas"
 }

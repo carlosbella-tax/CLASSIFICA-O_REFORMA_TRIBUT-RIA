@@ -176,7 +176,7 @@ teste('nada é alterado nos dados; módulo registrado e presente no arquivo gera
   assert.doesNotMatch(m284,/state\.|fetch\(|localStorage|sessionStorage/,'o módulo só lê a tela');
   const man=JSON.parse(fs.readFileSync(path.join(root,'src/manifest.json'),'utf8')),lista=JSON.stringify(man);
   assert.ok(lista.includes('src/js/modulos/147-v284-cabecalho-congelado.js'));
-  assert.ok(lista.indexOf('146-v281-relogio-recolhe-ao-rolar.js')<lista.indexOf('147-v284-cabecalho-congelado.js')&&lista.indexOf('147-v284-cabecalho-congelado.js')<lista.indexOf('99-fechamento.js'));
+  assert.ok(lista.includes('146-v289-camadas-barra-titulo.js')&&lista.indexOf('146-v289-camadas-barra-titulo.js')<lista.indexOf('147-v284-cabecalho-congelado.js')&&lista.indexOf('147-v284-cabecalho-congelado.js')<lista.indexOf('99-fechamento.js'));
   const dist=fs.readFileSync(path.join(root,'dist','index.html'),'utf8');
   assert.match(dist,/<title>Auditoria Reforma Tributária — V\d+<\/title>/);assert.ok(dist.includes('V284_CARREGADO'));assert.ok(dist.includes('v284-oque'));
 });
