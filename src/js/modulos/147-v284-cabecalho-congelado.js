@@ -86,7 +86,8 @@
   function esconder(x){if(x.on){x.on=false;if(x.fixo)x.fixo.classList.remove('v284-on')}}
   /* muda quando o cabeçalho muda de texto (ordenação, por exemplo) ou as colunas mudam de largura */
   function assinatura(t){
-    let s=t.tHead.textContent.length+'|';
+    /* V288 — o texto inteiro, não só o tamanho: "Diferença 2029" e "Diferença 2030" têm o mesmo tamanho e a mesma largura */
+    let s=t.tHead.textContent+'|';
     for(const r of t.tHead.rows)for(const c of r.cells)s+=c.offsetWidth+',';
     return s;
   }

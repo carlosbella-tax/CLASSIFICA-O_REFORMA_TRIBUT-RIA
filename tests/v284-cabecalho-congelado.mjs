@@ -105,6 +105,12 @@ teste('o cabeçalho mudou (ordenação): a faixa é refeita com o texto novo',()
   tA.tHead.rows[1].cells[1].firstChild.textContent='Base de cálculo ';V.atualizar();
   assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[3].textContent),'Base de cálculo ▾');
 });
+teste('V288 — o cabeçalho mudou para um texto do mesmo tamanho (troca do ano da análise): a faixa também é refeita',()=>{
+  const c=tA.tHead.rows[1].cells[2],antes=c.textContent;
+  c.textContent='Ano 2029';V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),'Ano 2029');
+  c.textContent='Ano 2030';V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),'Ano 2030','mesmo tamanho e mesma largura: a faixa não pode ficar com o ano anterior');
+  c.textContent=antes;V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),norm(antes));
+});
 teste('grupo recolhido não ganha faixa; aberto, ganha; tela fechada perde a faixa',()=>{
   const tDet=d.getElementById('tDet'),grupo=d.getElementById('grupo');
   rolar(2100);assert.equal(faixas().length,0,'tabela dentro de <details> fechado');assert.equal(V.naTela(tDet),false);

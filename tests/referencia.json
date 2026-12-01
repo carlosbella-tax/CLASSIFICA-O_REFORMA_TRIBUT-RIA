@@ -1,5 +1,5 @@
 {
-  "versao": 284,
+  "versao": 288,
   "arquivos": [
     "35260243061654000480550010000929731211237179.XML",
     "CTEOS_simples_transporte_pessoas.xml",
@@ -43,8 +43,8 @@
       "incorreto": 0
     },
     "ncm2": {
-      "sha": "8462bf5f46d69cec",
-      "caracteres": 9082,
+      "sha": "2c5b0fc1f25b6a67",
+      "caracteres": 9277,
       "linhas_tabela": 25,
       "validado": 0,
       "nao_validado": 0,

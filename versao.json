@@ -1,5 +1,5 @@
 {
-  "versao": 287,
-  "data": "2026-11-30",
-  "descricao": "Primeira tela com os quadros das analises: as oito analises saem do menu lateral e viram quadros na tela Carregar XML/PDF, com o nome e o indicador principal; o clique abre a tela completa e o botao Inicio, na barra do titulo, volta aos quadros"
+  "versao": 288,
+  "data": "2026-12-01",
+  "descricao": "Analise por NCM/NBS com ano da analise: campo para escolher o ano (2026 a 2033); aliquotas efetivas, IBS + CBS estimado, diferenca, semaforo, resumo, Excel e PDF passam a ser calculados pelo ano escolhido"
 }

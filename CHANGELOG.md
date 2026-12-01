@@ -5,6 +5,18 @@ Para abrir uma versão nova: `npm run nova-versao -- N "descrição"` (atualiza 
 
 <!-- novas versões abaixo desta linha -->
 
+## V288 — 2026-12-01
+
+- Analise por NCM/NBS com ano da analise: campo para escolher o ano (2026 a 2033); aliquotas efetivas, IBS + CBS estimado, diferenca, semaforo, resumo, Excel e PDF passam a ser calculados pelo ano escolhido
+- Campo "Ano da análise" entre a pesquisa e o semáforo, com os anos de 2026 a 2033. A tela abre em 2033 (Reforma completa), como antes; o ano escolhido fica guardado enquanto a ferramenta estiver aberta.
+- Seguem o ano escolhido: alíquotas efetivas de CBS, IBS estadual e IBS municipal (cronograma de alíquotas, com a redução do enquadramento), IBS + CBS estimado, diferença para a carga atual, semáforo, aviso do RAD, Resumo por semáforo (títulos, totais, exemplo de cálculo e explicações) e o cabeçalho congelado.
+- 2026 é o ano de teste: o IBS e a CBS destacados são compensados com o PIS e a COFINS; a tela mostra o valor de teste, diferença zero e nenhum código como NEGATIVO ou FAVORÁVEL.
+- O aviso sobre o ICMS e o ISS acompanha o ano: cobrados por inteiro (2027 e 2028), com a redução do cronograma (2029 a 2032) ou extintos (2033).
+- Linha do tempo do código continua com os oito anos e destaca o ano da análise.
+- Excel e PDF: as colunas levam o ano no nome (por exemplo novo_2029 e diferenca_2029), o nome do arquivo traz o ano e a folha impressa informa "Ano da análise". Em 2033 as colunas e o nome do arquivo são os de sempre; a planilha "Como ler o resumo" ganhou a linha "Ano da análise".
+- Correção: o cabeçalho congelado passa a ser refeito quando o texto do cabeçalho muda sem mudar de tamanho.
+- Nenhum valor dos documentos foi alterado; Fornecedores e clientes, Cálculo 2026 a 2033 por item e Apuração assistida da CBS não mudam com o ano escolhido nesta tela.
+
 ## V287 — 2026-11-30
 
 - Primeira tela com os quadros das analises: as oito analises saem do menu lateral e viram quadros na tela Carregar XML/PDF, com o nome e o indicador principal; o clique abre a tela completa e o botao Inicio, na barra do titulo, volta aos quadros
