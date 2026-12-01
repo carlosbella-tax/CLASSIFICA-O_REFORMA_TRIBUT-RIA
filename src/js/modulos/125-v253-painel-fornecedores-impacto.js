@@ -111,33 +111,16 @@ function efeitoV253(tipo, codigo, linhaOrigem){
 
 /* ---------- alíquotas por ano e semáforo ---------- */
 const idxAnoV253 = ano => Math.max(0, V253.ANOS.indexOf(Number(ano)));
-/* V288 — ano da Análise por NCM/NBS: escolhido na tela (2026 a 2033). Sem escolha vale 2033, como sempre foi. */
-const ANO_PADRAO_NCM_V253 = 2033;
-const anoDeV253 = v => V253.ANOS.includes(Number(v)) ? Number(v) : ANO_PADRAO_NCM_V253;
-function anoNcmV253(){ const s = $id('v253NcmAno'); return anoDeV253(s ? s.value : ANO_PADRAO_NCM_V253); }
-/* IBS + CBS do ano em cada linha; aceita o nome antigo do campo (novo_2033) */
-const novoV253 = r => Number(r && (r.novo !== undefined ? r.novo : r.novo_2033)) || 0;
-/* redução do ICMS e do ISS no ano (cronograma editável, lido pela V277) */
-function redAntV253(ano){
-  const padrao = [0, 0, 0, 10, 20, 30, 40, 100], i = idxAnoV253(ano);
-  let c = null;
-  try{ c = window.classificadorV277 && window.classificadorV277.cronograma ? window.classificadorV277.cronograma().redAnt : null; }catch(e){}
-  const v = Number((c || padrao)[i]);
-  return Number.isFinite(v) ? v : padrao[i];
-}
-const TESTE_2026_V253 = '2026 é o ano de teste: o IBS e a CBS destacados são compensados com o PIS e a COFINS e não aumentam a carga do ano.';
 function taxasAnoV253(indice, reducao){
   const f = reducao === null || reducao === undefined ? 1 : Math.max(0, 1 - reducao / 100);
   return {cbs: V253.CRONO.cbs[indice] * f, ibsE: V253.CRONO.ibsE[indice] * f, ibsM: V253.CRONO.ibsM[indice] * f};
 }
-function semaforoV253(atual, novo2033, ano){
-  const a = anoDeV253(ano);
+function semaforoV253(atual, novo2033){
   if (!atual && !novo2033) return {rot: '—', cls: 'cinza', titulo: 'Sem carga comparável (nenhum PIS/COFINS/IPI destacado e nenhuma alíquota efetiva calculada).'};
-  if (a === 2026) return {rot: 'NEUTRO', cls: 'amarelo', titulo: TESTE_2026_V253};
   if (!atual && novo2033 > 0) return {rot: 'NEGATIVO', cls: 'vermelho', titulo: 'Item sem PIS/COFINS/IPI destacado na carga atual, mas com IBS/CBS efetivo calculado — verificar perda de isenção/benefício.'};
   const rel = atual ? (novo2033 - atual) / atual : 0;
-  if (novo2033 < atual * 0.98) return {rot: 'FAVORÁVEL', cls: 'verde', titulo: 'Reforma reduz a carga estimada em ' + brNumero(Math.abs(rel) * 100, 2) + '% (' + a + ' × carga atual destacada).'};
-  if (novo2033 > atual * 1.02) return {rot: 'NEGATIVO', cls: 'vermelho', titulo: 'Reforma aumenta a carga estimada em ' + brNumero(rel * 100, 2) + '% (' + a + ' × carga atual destacada).'};
+  if (novo2033 < atual * 0.98) return {rot: 'FAVORÁVEL', cls: 'verde', titulo: 'Reforma reduz a carga estimada em ' + brNumero(Math.abs(rel) * 100, 2) + '% (2033 × carga atual destacada).'};
+  if (novo2033 > atual * 1.02) return {rot: 'NEGATIVO', cls: 'vermelho', titulo: 'Reforma aumenta a carga estimada em ' + brNumero(rel * 100, 2) + '% (2033 × carga atual destacada).'};
   return {rot: 'NEUTRO', cls: 'amarelo', titulo: 'Diferença dentro da margem de ±2% entre a carga atual destacada e a carga reformada estimada.'};
 }
 
@@ -506,14 +489,12 @@ function linhasNcmV253(){
     x.pis += valorGrupo(r, 'PIS', 'vPIS'); x.cofins += valorGrupo(r, 'COFINS', 'vCOFINS'); x.ipi += valorGrupo(r, 'IPI', 'vIPI');
     m.set(chave, x);
   });
-  const ano = anoNcmV253();
   ncmCacheV253 = [...m.values()].map(x => {
     const ef = efeitoV253(x.tipo, x.cod);
     const cargaAtual = x.pis + x.cofins + x.ipi;
-    /* V288 — alíquotas e IBS + CBS do ano escolhido na tela. Em 2026 (teste) o IBS e a CBS são compensados: diferença zero. */
-    const t2033 = taxasAnoV253(idxAnoV253(ano), ef.ref.reducao);
+    const t2033 = taxasAnoV253(idxAnoV253(2033), ef.ref.reducao);
     const novo2033 = x.valor * (t2033.cbs + t2033.ibsE + t2033.ibsM) / 100;
-    const sem = semaforoV253(cargaAtual, novo2033, ano);
+    const sem = semaforoV253(cargaAtual, novo2033);
     return {
       chave: x.chave, tipo: x.tipo, codigo: x.cod, descricao: x.desc,
       anexo: ef.ref.anexo || (x.tipo === 'NCM' ? 'Sem anexo específico na base' : 'Anexo VIII (serviços) — quando aplicável'),
@@ -521,19 +502,18 @@ function linhasNcmV253(){
       qtd: x.qtd, valor_total: x.valor, notas: x.docs.size, fornecedores: x.forn.size,
       pis: x.pis, cofins: x.cofins, ipi: x.ipi, carga_atual: cargaAtual,
       aliq_cbs_ef: t2033.cbs, aliq_ibsE_ef: t2033.ibsE, aliq_ibsM_ef: t2033.ibsM,
-      ano, novo: novo2033, diferenca: ano === 2026 ? 0 : novo2033 - cargaAtual,
+      novo_2033: novo2033, diferenca: novo2033 - cargaAtual,
       semaforo: sem.rot, semaforo_cls: sem.cls, semaforo_titulo: sem.titulo, reducao: ef.ref.reducao
     };
   }).sort((a, b) => b.diferenca - a.diferenca || b.valor_total - a.valor_total);
   return ncmCacheV253;
 }
 function timelineV253(row){
-  const sel = anoDeV253(row.ano);
   const corpo = V253.ANOS.map((a, i) => {
     const t = taxasAnoV253(i, row.reducao), v = row.valor_total;
     const vcbs = v * t.cbs / 100, vie = v * t.ibsE / 100, vim = v * t.ibsM / 100;
     const marco = a === 2026 ? 'Fase de teste' : a === 2027 ? 'CBS integral — extinção PIS/COFINS' : a === 2028 ? 'CBS integral' : a === 2033 ? 'IBS integral — regime pleno' : 'Transição do IBS';
-    return '<tr' + (a === sel ? ' class="v288-ano-sel" title="Ano da análise"' : '') + '><td><b>' + a + '</b></td><td>' + pctV253(t.cbs) + '</td><td>' + brl(vcbs) + '</td><td>' + pctV253(t.ibsE) + '</td><td>' + brl(vie) + '</td><td>' + pctV253(t.ibsM) + '</td><td>' + brl(vim) + '</td><td>' + brl(vcbs + vie + vim) + '</td><td class="v253-obs">' + marco + '</td></tr>';
+    return '<tr><td><b>' + a + '</b></td><td>' + pctV253(t.cbs) + '</td><td>' + brl(vcbs) + '</td><td>' + pctV253(t.ibsE) + '</td><td>' + brl(vie) + '</td><td>' + pctV253(t.ibsM) + '</td><td>' + brl(vim) + '</td><td>' + brl(vcbs + vie + vim) + '</td><td class="v253-obs">' + marco + '</td></tr>';
   }).join('');
   return '<table class="v253-timeline"><thead><tr><th>Ano</th><th>Alíq. CBS ef.</th><th>CBS</th><th>Alíq. IBS Est. ef.</th><th>IBS Estadual</th><th>Alíq. IBS Mun. ef.</th><th>IBS Municipal</th><th>Total IBS+CBS</th><th>Fase</th></tr></thead><tbody>' + corpo + '</tbody></table>';
 }
@@ -564,11 +544,8 @@ function criarAbaV253(){
     + '<div id="v253FornInfo" class="hint" style="margin-top:6px">Nenhum documento processado.</div></div>'
     + '<div class="card" style="padding:0"><div class="table-wrap" style="max-height:560px"><table id="v253FornTable"><thead></thead><tbody><tr><td class="empty">Processe arquivos para ver a movimentação de fornecedores.</td></tr></tbody></table></div></div></section>'
     + '<section id="ncm2" class="panel"><div id="v253Rad"></div><div class="card"><div class="actions"><b style="font-size:17px;color:var(--blue)">Análise por NCM/NBS — efeitos da Reforma (V253)</b>'
-    + '<span class="hint">Movimentação por NCM (e NBS/serviços), com TIPI, anexo da LC 214/2025, efeito na reforma, alíquotas efetivas com redução única, cronograma IBS estadual/municipal/CBS 2026–2033 e semáforo de impacto. Escolha o ano da análise para ver as alíquotas e o impacto daquele ano. Clique na linha para ver a linha do tempo ano a ano.</span></div>'
-    + '<div class="v253-filtros"><input type="search" id="v253NcmBusca" placeholder="Pesquisar NCM, descrição ou anexo">'
-    + '<label class="v288-ano" for="v253NcmAno">Ano da análise <select id="v253NcmAno" title="Ano usado nas alíquotas, no IBS + CBS estimado, na diferença e no semáforo">'
-    + V253.ANOS.map(a => '<option value="' + a + '"' + (a === ANO_PADRAO_NCM_V253 ? ' selected' : '') + '>' + a + (a === 2026 ? ' — ano de teste' : a === 2033 ? ' — Reforma completa' : '') + '</option>').join('') + '</select></label>'
-    + '<select id="v253NcmSemaforo"><option value="">Semáforo: todos</option><option value="NEGATIVO">Somente impacto negativo</option><option value="FAVORÁVEL">Somente favoráveis</option><option value="NEUTRO">Somente neutros</option></select>'
+    + '<span class="hint">Movimentação por NCM (e NBS/serviços), com TIPI, anexo da LC 214/2025, efeito na reforma, alíquotas efetivas com redução única, cronograma IBS estadual/municipal/CBS 2026–2033 e semáforo de impacto. Clique na linha para ver a linha do tempo ano a ano.</span></div>'
+    + '<div class="v253-filtros"><input type="search" id="v253NcmBusca" placeholder="Pesquisar NCM, descrição ou anexo"><select id="v253NcmSemaforo"><option value="">Semáforo: todos</option><option value="NEGATIVO">Somente impacto negativo</option><option value="FAVORÁVEL">Somente favoráveis</option><option value="NEUTRO">Somente neutros</option></select>'
     + '<button type="button" id="v253NcmExportar" class="secondary">⬇ Exportar Excel</button></div>'
     + '<div id="v253NcmInfo" class="hint" style="margin-top:6px">Nenhum documento processado.</div></div>'
     + '<div class="card" style="padding:0"><div class="table-wrap" style="max-height:600px" id="v253NcmWrap"><table id="v253NcmTable"><thead></thead><tbody><tr><td class="empty">Processe arquivos para ver a análise por NCM.</td></tr></tbody></table></div></div>'
@@ -590,7 +567,6 @@ function criarAbaV253(){
   tN.onclick = () => ativa(tN);
   ['v253FornBusca', 'v253FornPapel', 'v253FornRegime'].forEach(id => { const el = $id(id); if (el) el.addEventListener('input', renderFornecedoresV253); });
   ['v253NcmBusca', 'v253NcmSemaforo'].forEach(id => { const el = $id(id); if (el) el.addEventListener('input', renderNcmV253); });
-  const selAno = $id('v253NcmAno'); if (selAno) selAno.addEventListener('change', renderNcmV253);
   const bc = $id('v253FornConsultar'); if (bc) bc.onclick = () => { CACHE_CNPJ_V253.clear(); if (window.classificadorV265) window.classificadorV265.limparCache(); renderFornecedoresV253(); consultarTodosV253(); };
   const ef = $id('v253FornExportar'); if (ef) ef.onclick = () => {
     const p = planilhasFornV253();
@@ -600,8 +576,7 @@ function criarAbaV253(){
   const en = $id('v253NcmExportar'); if (en) en.onclick = () => {
     const p = planilhasNcmV253();
     if (!p.length) return alert('Não há análise de NCM para exportar.');
-    const ano = anoNcmV253();
-    gerarXlsx('ANALISE_NCM_V253_' + (ano === ANO_PADRAO_NCM_V253 ? '' : 'ANO_' + ano + '_') + (new Date()).toISOString().slice(0, 10) + '.xlsx', p);
+    gerarXlsx('ANALISE_NCM_V253_' + (new Date()).toISOString().slice(0, 10) + '.xlsx', p);
   };
 }
 
@@ -611,18 +586,14 @@ function planilhasFornV253(){
   return rows.length ? [['Fornecedores', formatarExportV253(rows)]] : [];
 }
 function planilhasNcmV253(){
-  /* V288 — as colunas levam o ano da análise no nome; em 2033 os nomes são os de sempre */
-  const ano = ncmCacheV253.length ? anoDeV253(ncmCacheV253[0].ano) : anoNcmV253(), suf = ano === ANO_PADRAO_NCM_V253 ? '' : '_' + ano;
-  const cols = ['chave', 'descricao', 'anexo', 'efeito', 'cclasstrib', 'cst', 'qtd', 'valor_total', 'notas', 'fornecedores', 'carga_atual'];
-  const rows = ncmCacheV253.map(x => { const y = {}; cols.forEach(c => y[c] = x[c]);
-    y['aliq_cbs_ef' + suf] = x.aliq_cbs_ef; y['aliq_ibsE_ef' + suf] = x.aliq_ibsE_ef; y['aliq_ibsM_ef' + suf] = x.aliq_ibsM_ef;
-    y['novo_' + ano] = novoV253(x); y['diferenca' + suf] = x.diferenca; y.semaforo = x.semaforo; return y; });
+  const cols = ['chave', 'descricao', 'anexo', 'efeito', 'cclasstrib', 'cst', 'qtd', 'valor_total', 'notas', 'fornecedores', 'carga_atual', 'aliq_cbs_ef', 'aliq_ibsE_ef', 'aliq_ibsM_ef', 'novo_2033', 'diferenca', 'semaforo'];
+  const rows = ncmCacheV253.map(x => { const y = {}; cols.forEach(c => y[c] = x[c]); return y; });
   if (!rows.length) return [];
-  const rs = resumoSemaforoV253(ncmCacheV253, ano);
-  const ex = explicacaoSemaforoV253(ncmCacheV253, rs, ano);
-  const comoLer = [{assunto: 'Ano da análise', explicacao: ex.ano}].concat(ex.geral.map(x => ({assunto: 'O que o resultado mostra', explicacao: x})),ex.cores.map(x => ({assunto: x.semaforo, explicacao: x.texto})),
+  const rs = resumoSemaforoV253(ncmCacheV253);
+  const ex = explicacaoSemaforoV253(ncmCacheV253, rs);
+  const comoLer = ex.geral.map(x => ({assunto: 'O que o resultado mostra', explicacao: x})).concat(ex.cores.map(x => ({assunto: x.semaforo, explicacao: x.texto})),
     ex.colunas.map(c => ({assunto: 'Coluna: ' + c[0], explicacao: c[1]})), ex.exemplo ? [{assunto: 'Exemplo de cálculo', explicacao: ex.exemplo}] : [], ex.avisos.map(x => ({assunto: 'Atenção ao interpretar', explicacao: x})));
-  const resumo = rs.linhas.concat([rs.total]).map(x => ({semaforo: x.semaforo, o_que_significa: x.leitura, o_que_fazer: x.acao || '', codigos: x.codigos, valor_movimentado: x.valor_total, participacao: x.participacao, carga_atual: x.carga_atual, ['ibs_cbs_' + ano]: x.novo, ['diferenca_' + ano]: x.diferenca}));
+  const resumo = rs.linhas.concat([rs.total]).map(x => ({semaforo: x.semaforo, o_que_significa: x.leitura, o_que_fazer: x.acao || '', codigos: x.codigos, valor_movimentado: x.valor_total, participacao: x.participacao, carga_atual: x.carga_atual, ibs_cbs_2033: x.novo_2033, diferenca_2033: x.diferenca}));
   return [['Análise por NCM', formatarExportV253(rows)], ['Resumo por semáforo', formatarExportV253(resumo)], ['Como ler o resumo', comoLer]];
 }
 
@@ -659,41 +630,26 @@ const ORDEM_SEMAFORO_V253 = [
   ['NEUTRO', 'amarelo', 'A carga estimada de 2033 fica até 2% acima ou abaixo da atual.', 'Acompanhar; sem ação imediata.'],
   ['FAVORÁVEL', 'verde', 'A carga estimada de 2033 fica mais de 2% abaixo da atual.', 'Confirmar o enquadramento que dá a redução antes de contar com o ganho.'],
   ['—', 'cinza', 'O item não tem PIS, COFINS nem IPI destacados e também não tem IBS e CBS calculados (alíquota zero, por exemplo).', 'Conferir o enquadramento do código.']];
-/* V288 — o texto de cada cor fala do ano da análise; em 2026 (teste) só há NEUTRO e SEM COMPARAÇÃO */
-function ordemSemaforoV253(ano){
-  const a = anoDeV253(ano);
-  if (a !== 2026) return ORDEM_SEMAFORO_V253.map(l => l.map(t => t.replace('de 2033', 'de ' + a)));
-  const fora = 'Não ocorre em 2026: no ano de teste o IBS e a CBS são compensados com o PIS e a COFINS e não mudam a carga.';
-  return [['NEGATIVO', 'vermelho', fora, 'Escolher outro ano da análise para ver o impacto.'],
-    ['NEUTRO', 'amarelo', TESTE_2026_V253 + ' A carga do ano é a de hoje.', 'Acompanhar; conferir o destaque do IBS e da CBS nos documentos.'],
-    ['FAVORÁVEL', 'verde', fora, 'Escolher outro ano da análise para ver o impacto.'],
-    ORDEM_SEMAFORO_V253[3]];
-}
-function resumoSemaforoV253(rows, ano){
-  const a = anoDeV253(ano !== undefined ? ano : ((rows || [])[0] || {}).ano);
-  const total = {semaforo: 'TOTAL', cls: '', leitura: '', codigos: 0, valor_total: 0, carga_atual: 0, novo: 0, diferenca: 0, participacao: 0};
-  const linhas = ordemSemaforoV253(a).map(([rot, cls, leitura, acao]) => {
+function resumoSemaforoV253(rows){
+  const total = {semaforo: 'TOTAL', cls: '', leitura: '', codigos: 0, valor_total: 0, carga_atual: 0, novo_2033: 0, diferenca: 0, participacao: 0};
+  const linhas = ORDEM_SEMAFORO_V253.map(([rot, cls, leitura, acao]) => {
     const g = (rows || []).filter(r => r.semaforo === rot);
-    const x = {semaforo: rot === '—' ? 'SEM COMPARAÇÃO' : rot, cls, leitura, acao, codigos: g.length, valor_total: 0, carga_atual: 0, novo: 0, diferenca: 0, participacao: 0};
-    g.forEach(r => { x.valor_total += Number(r.valor_total) || 0; x.carga_atual += Number(r.carga_atual) || 0; x.novo += novoV253(r); x.diferenca += Number(r.diferenca) || 0; });
-    total.codigos += x.codigos; total.valor_total += x.valor_total; total.carga_atual += x.carga_atual; total.novo += x.novo; total.diferenca += x.diferenca;
+    const x = {semaforo: rot === '—' ? 'SEM COMPARAÇÃO' : rot, cls, leitura, acao, codigos: g.length, valor_total: 0, carga_atual: 0, novo_2033: 0, diferenca: 0, participacao: 0};
+    g.forEach(r => { x.valor_total += Number(r.valor_total) || 0; x.carga_atual += Number(r.carga_atual) || 0; x.novo_2033 += Number(r.novo_2033) || 0; x.diferenca += Number(r.diferenca) || 0; });
+    total.codigos += x.codigos; total.valor_total += x.valor_total; total.carga_atual += x.carga_atual; total.novo_2033 += x.novo_2033; total.diferenca += x.diferenca;
     return x;
   });
   linhas.forEach(x => { x.participacao = total.valor_total ? x.valor_total / total.valor_total * 100 : 0; });
   total.participacao = total.valor_total ? 100 : 0;
-  /* nome antigo do campo, mantido para a análise de 2033 */
-  if (a === ANO_PADRAO_NCM_V253) linhas.concat([total]).forEach(x => { x.novo_2033 = x.novo; });
-  return {linhas, total, ano: a};
+  return {linhas, total};
 }
 /* V276 — explicação do resumo: conclusão com os números da carga, exemplo de cálculo, significado das colunas e avisos */
-function explicacaoSemaforoV253(rows, r, ano){
-  r = r || resumoSemaforoV253(rows, ano);
-  const a = anoDeV253(ano !== undefined ? ano : r.ano), teste = a === 2026, redAnt = redAntV253(a);
-  const t = r.total, i = idxAnoV253(a), cbs = V253.CRONO.cbs[i], ibsE = V253.CRONO.ibsE[i], ibsM = V253.CRONO.ibsM[i], cheia = cbs + ibsE + ibsM;
+function explicacaoSemaforoV253(rows, r){
+  r = r || resumoSemaforoV253(rows);
+  const t = r.total, i = idxAnoV253(2033), cbs = V253.CRONO.cbs[i], ibsE = V253.CRONO.ibsE[i], ibsM = V253.CRONO.ibsM[i], cheia = cbs + ibsE + ibsM;
   const sentido = t.diferenca > 0 ? 'aumento' : t.diferenca < 0 ? 'redução' : '';
   const geral = ['Foram analisados ' + t.codigos + ' código(s), com ' + brl(t.valor_total) + ' movimentados nos documentos carregados (entradas e saídas somadas).',
-    teste ? 'Hoje esses itens têm ' + brl(t.carga_atual) + ' de PIS, COFINS e IPI destacados. Em 2026, ano de teste, teriam ' + brl(t.novo) + ' de IBS e CBS destacados, compensados com o PIS e a COFINS: a carga do ano não muda.'
-    : 'Hoje esses itens têm ' + brl(t.carga_atual) + ' de PIS, COFINS e IPI destacados. Em ' + a + ' teriam ' + brl(t.novo) + ' de IBS e CBS estimados: '
+    'Hoje esses itens têm ' + brl(t.carga_atual) + ' de PIS, COFINS e IPI destacados. Em 2033 teriam ' + brl(t.novo_2033) + ' de IBS e CBS estimados: '
       + (sentido ? sentido + ' de ' + brl(Math.abs(t.diferenca)) + (t.carga_atual ? ' (' + pctV253(Math.abs(t.diferenca) / t.carga_atual * 100) + ')' : '') : 'sem diferença') + '.'];
   const cores = r.linhas.filter(x => x.codigos).map(x => {
     const base = x.codigos + ' código(s), ' + brl(x.valor_total) + ' movimentados (' + pctV253(x.participacao) + ' do total): ';
@@ -703,47 +659,38 @@ function explicacaoSemaforoV253(rows, r, ano){
       : 'sem tributo destacado hoje e sem IBS e CBS calculados.';
     return {semaforo: x.semaforo, cls: x.cls, texto: base + fim};
   });
-  const comValor = (rows || []).filter(x => x.valor_total > 0 && novoV253(x) > 0);
+  const comValor = (rows || []).filter(x => x.valor_total > 0 && x.novo_2033 > 0);
   const m = comValor.filter(x => x.semaforo === 'NEGATIVO')[0] || comValor[0];
   let exemplo = '';
   if (m){
     const ef = m.aliq_cbs_ef + m.aliq_ibsE_ef + m.aliq_ibsM_ef;
-    exemplo = m.chave + ': ' + brl(m.valor_total) + ' movimentados × ' + pctV253(ef) + (m.reducao ? ' (alíquota de ' + a + ' já com a redução de ' + pctV253(m.reducao) + ')' : ' (alíquota de ' + a + ', sem redução)')
-      + ' = ' + brl(novoV253(m)) + (teste ? ' de IBS e CBS de teste, compensados com o PIS e a COFINS. A carga do ano continua sendo a de hoje (' + brl(m.carga_atual) + ' destacados), por isso o código está em ' + m.semaforo + '.'
-        : ' de IBS e CBS. Carga atual destacada: ' + brl(m.carga_atual) + '. Diferença: ' + brl(m.diferenca) + ', por isso o código está em ' + m.semaforo + '.');
+    exemplo = m.chave + ': ' + brl(m.valor_total) + ' movimentados × ' + pctV253(ef) + (m.reducao ? ' (alíquota de 2033 já com a redução de ' + pctV253(m.reducao) + ')' : ' (alíquota de 2033, sem redução)')
+      + ' = ' + brl(m.novo_2033) + ' de IBS e CBS. Carga atual destacada: ' + brl(m.carga_atual) + '. Diferença: ' + brl(m.diferenca) + ', por isso o código está em ' + m.semaforo + '.';
   }
   const colunas = [
     ['Códigos', 'Quantidade de NCM, NBS ou serviços diferentes em cada cor.'],
     ['Valor movimentado', 'Soma do valor dos itens desses códigos, entradas e saídas juntas.'],
     ['Participação', 'Quanto esse valor representa do total movimentado.'],
     ['Carga atual (PIS+COFINS+IPI)', 'PIS, COFINS e IPI destacados nos documentos. ICMS e ISS não entram nesta conta.'],
-    ['IBS+CBS ' + a + ' estimado', 'Valor movimentado × alíquota de ' + a + ' (CBS ' + pctV253(cbs) + ' + IBS estadual ' + pctV253(ibsE) + ' + IBS municipal ' + pctV253(ibsM) + ' = ' + pctV253(cheia) + '), já com a redução do enquadramento de cada código. Código em revisão entra sem redução.'],
-    ['Diferença ' + a, teste ? 'Fica zerada em 2026: o IBS e a CBS de teste são compensados com o PIS e a COFINS e não mudam a carga do ano.'
-      : 'IBS+CBS ' + a + ' estimado menos a carga atual. Valor positivo (vermelho) é carga maior; valor negativo (verde) é carga menor.']];
-  /* V288 — o que acontece com o ICMS e o ISS no ano da análise (redução do cronograma) */
-  const avisoAnt = teste ? 'Em 2026, ano de teste, todos os tributos de hoje continuam sendo cobrados. O IBS e a CBS destacados são compensados com o PIS e a COFINS e não aumentam a carga do ano; por isso a diferença fica zerada.'
-    : redAnt >= 100 ? 'O IBS substitui o ICMS e o ISS, e esses dois tributos não estão na carga atual deste quadro. Por isso o aumento tende a aparecer maior do que o efeito real: para comparar a carga completa, some o ICMS e o ISS de hoje.'
-    : redAnt > 0 ? 'Em ' + a + ' o ICMS e o ISS ainda são cobrados, com redução de ' + pctV253(redAnt) + ', e não estão na carga atual nem na estimativa deste quadro. O IBS do ano substitui só essa parte: para comparar a carga completa, some o ICMS e o ISS de hoje e os do ano.'
-    : 'Em ' + a + ' o ICMS e o ISS continuam sendo cobrados por inteiro e não estão na carga atual nem na estimativa deste quadro: a comparação é entre o PIS, a COFINS e o IPI destacados hoje e a CBS e o IBS do ano.';
-  const anoTxt = a + (teste ? ' (ano de teste)' : '') + ' — alíquotas do cronograma: CBS ' + pctV253(cbs) + ', IBS estadual ' + pctV253(ibsE) + ' e IBS municipal ' + pctV253(ibsM) + '. A Reforma fica completa em 2033.';
+    ['IBS+CBS 2033 estimado', 'Valor movimentado × alíquota de 2033 (CBS ' + pctV253(cbs) + ' + IBS estadual ' + pctV253(ibsE) + ' + IBS municipal ' + pctV253(ibsM) + ' = ' + pctV253(cheia) + '), já com a redução do enquadramento de cada código. Código em revisão entra sem redução.'],
+    ['Diferença 2033', 'IBS+CBS 2033 estimado menos a carga atual. Valor positivo (vermelho) é carga maior; valor negativo (verde) é carga menor.']];
   const avisos = [
-    avisoAnt,
+    'O IBS substitui o ICMS e o ISS, e esses dois tributos não estão na carga atual deste quadro. Por isso o aumento tende a aparecer maior do que o efeito real: para comparar a carga completa, some o ICMS e o ISS de hoje.',
     'É uma estimativa sobre o valor dos documentos carregados, sem descontar os créditos de IBS e CBS das compras. Não é apuração nem valor a recolher.',
     'Os totais consideram todos os códigos analisados; os filtros da pesquisa da tabela acima não mudam este quadro.'];
-  return {geral, cores, exemplo, colunas, avisos, ano: anoTxt, anoNumero: a};
+  return {geral, cores, exemplo, colunas, avisos};
 }
 function renderResumoSemaforoV253(rows){
   const box = $id('v253NcmResumo'); if (!box) return;
   if (!rows.length){ box.hidden = true; box.innerHTML = ''; return; }
-  const r = resumoSemaforoV253(rows), e = explicacaoSemaforoV253(rows, r), a = r.ano;
-  const tr = (x, t) => '<tr' + (t ? ' class="v253-resumo-total"' : '') + '><td>' + (t ? '<b>TOTAL</b>' : '<span class="v253-semaforo ' + x.cls + '">' + x.semaforo + '</span>') + '</td><td class="v276-leitura">' + (t ? '' : escV253(x.leitura) + '<small><b>O que fazer:</b> ' + escV253(x.acao) + '</small>') + '</td><td class="v253-num">' + x.codigos + '</td><td class="v253-num">' + brl(x.valor_total) + '</td><td class="v253-num">' + pctV253(x.participacao) + '</td><td class="v253-num">' + brl(x.carga_atual) + '</td><td class="v253-num">' + brl(x.novo) + '</td><td class="v253-num ' + (x.diferenca > 0 ? 'v253-neg' : 'v253-pos') + '"><b>' + brl(x.diferenca) + '</b></td></tr>';
+  const r = resumoSemaforoV253(rows), e = explicacaoSemaforoV253(rows, r);
+  const tr = (x, t) => '<tr' + (t ? ' class="v253-resumo-total"' : '') + '><td>' + (t ? '<b>TOTAL</b>' : '<span class="v253-semaforo ' + x.cls + '">' + x.semaforo + '</span>') + '</td><td class="v276-leitura">' + (t ? '' : escV253(x.leitura) + '<small><b>O que fazer:</b> ' + escV253(x.acao) + '</small>') + '</td><td class="v253-num">' + x.codigos + '</td><td class="v253-num">' + brl(x.valor_total) + '</td><td class="v253-num">' + pctV253(x.participacao) + '</td><td class="v253-num">' + brl(x.carga_atual) + '</td><td class="v253-num">' + brl(x.novo_2033) + '</td><td class="v253-num ' + (x.diferenca > 0 ? 'v253-neg' : 'v253-pos') + '"><b>' + brl(x.diferenca) + '</b></td></tr>';
   box.hidden = false;
-  box.innerHTML = '<b style="font-size:15px;color:var(--blue)">Resumo por semáforo</b><span class="v288-tag" id="v288AnoResumo">Ano da análise: ' + a + '</span>'
-    + '<p class="v276-intro">Este quadro soma, por cor do semáforo, todos os códigos dos documentos carregados e compara o tributo que eles carregam hoje com '
-    + (a === 2026 ? 'o IBS e a CBS de 2026, ano de teste da Reforma Tributária.' : a === ANO_PADRAO_NCM_V253 ? 'o que carregariam em 2033, quando a Reforma Tributária estiver completa.' : 'o que carregariam em ' + a + ', pelas alíquotas do cronograma para esse ano (a Reforma fica completa em 2033).') + '</p>'
+  box.innerHTML = '<b style="font-size:15px;color:var(--blue)">Resumo por semáforo</b>'
+    + '<p class="v276-intro">Este quadro soma, por cor do semáforo, todos os códigos dos documentos carregados e compara o tributo que eles carregam hoje com o que carregariam em 2033, quando a Reforma Tributária estiver completa.</p>'
     + '<div class="v276-conclusao"><b>O que o resultado mostra</b>' + e.geral.map(x => '<p>' + escV253(x) + '</p>').join('')
     + '<ul>' + e.cores.map(x => '<li><span class="v253-semaforo ' + x.cls + '">' + x.semaforo + '</span> ' + escV253(x.texto) + '</li>').join('') + '</ul></div>'
-    + '<div class="table-wrap"><table id="v253NcmResumoTable"><thead><tr class="excel-header"><th>Semáforo</th><th>O que significa</th><th>Códigos</th><th>Valor movimentado</th><th>Participação</th><th>Carga atual (PIS+COFINS+IPI)</th><th>IBS+CBS ' + a + ' estimado</th><th>Diferença ' + a + '</th></tr></thead><tbody>'
+    + '<div class="table-wrap"><table id="v253NcmResumoTable"><thead><tr class="excel-header"><th>Semáforo</th><th>O que significa</th><th>Códigos</th><th>Valor movimentado</th><th>Participação</th><th>Carga atual (PIS+COFINS+IPI)</th><th>IBS+CBS 2033 estimado</th><th>Diferença 2033</th></tr></thead><tbody>'
     + r.linhas.map(x => tr(x, false)).join('') + tr(r.total, true) + '</tbody></table></div>'
     + '<div class="v276-ajuda"><div><b>Como ler cada coluna</b><dl>' + e.colunas.map(c => '<dt>' + escV253(c[0]) + '</dt><dd>' + escV253(c[1]) + '</dd>').join('') + '</dl>'
     + (e.exemplo ? '<p class="v276-exemplo"><b>Exemplo de cálculo.</b> ' + escV253(e.exemplo) + '</p>' : '') + '</div>'
@@ -751,7 +698,7 @@ function renderResumoSemaforoV253(rows){
 }
 function renderNcmV253(){
   if (!state.items.length){ const i = $id('v253NcmInfo'); if (i) i.textContent = 'Nenhum documento processado.'; return; }
-  const rows = linhasNcmV253(), ano = anoNcmV253();
+  const rows = linhasNcmV253();
   const busca = ($id('v253NcmBusca') ? $id('v253NcmBusca').value : '').toLowerCase();
   const semF = $id('v253NcmSemaforo') ? $id('v253NcmSemaforo').value : '';
   const vis = rows.filter(r => (!semF || r.semaforo === semF) && (!busca || (r.chave + ' ' + r.descricao + ' ' + r.anexo + ' ' + r.efeito).toLowerCase().includes(busca)));
@@ -759,17 +706,16 @@ function renderNcmV253(){
   if (rad){
     const neg = rows.filter(r => r.semaforo === 'NEGATIVO');
     const perda = neg.reduce((a, r) => a + Math.max(0, r.diferenca), 0);
-    rad.innerHTML = neg.length ? '<div class="v253-rad v253-rad-ativo"><b>Aplicação do RAD recomendada</b><span>' + neg.length + ' item(ns) com impacto negativo estimado — perda total de <b>' + brl(perda) + '</b> por período comparável (carga ' + ano + ' × carga atual destacada). Recomenda-se aplicar o RAD da Reforma Tributária.</span></div>'
-      : !rows.length ? '' : ano === 2026 ? '<div class="v253-rad v253-rad-ok"><b>2026 — ano de teste</b><span>O IBS e a CBS destacados são compensados com o PIS e a COFINS e não aumentam a carga do ano. Escolha outro ano da análise para ver o impacto e a necessidade do RAD.</span></div>'
-      : '<div class="v253-rad v253-rad-ok"><b>Sem exposição negativa relevante</b><span>Nenhum item com impacto negativo acima da margem de ±2%' + (ano === ANO_PADRAO_NCM_V253 ? '' : ' em ' + ano) + '. O RAD não é requerido por esta análise.</span></div>';
+    rad.innerHTML = neg.length ? '<div class="v253-rad v253-rad-ativo"><b>Aplicação do RAD recomendada</b><span>' + neg.length + ' item(ns) com impacto negativo estimado — perda total de <b>' + brl(perda) + '</b> por período comparável (carga 2033 × carga atual destacada). Recomenda-se aplicar o RAD da Reforma Tributária.</span></div>'
+      : rows.length ? '<div class="v253-rad v253-rad-ok"><b>Sem exposição negativa relevante</b><span>Nenhum item com impacto negativo acima da margem de ±2%. O RAD não é requerido por esta análise.</span></div>' : '';
   }
   renderResumoSemaforoV253(rows);
   const h = $id('v253NcmTable').querySelector('thead'), b = $id('v253NcmTable').querySelector('tbody');
-  h.innerHTML = '<tr class="excel-header"><th>Código</th><th>Descrição (TIPI/base)</th><th>Anexo LC 214/2025</th><th>Efeito na reforma</th><th>cClassTrib ref.</th><th>CST ref.</th><th>Qtd.</th><th>Valor movimentado</th><th>Notas</th><th>Fornecedores</th><th>Carga atual (PIS+COFINS+IPI)</th><th>Alíq. CBS ef. ' + ano + '</th><th>Alíq. IBS Est. ef. ' + ano + '</th><th>Alíq. IBS Mun. ef. ' + ano + '</th><th>IBS+CBS ' + ano + ' estimado</th><th>Diferença ' + ano + '</th><th>Semáforo</th></tr>';
+  h.innerHTML = '<tr class="excel-header"><th>Código</th><th>Descrição (TIPI/base)</th><th>Anexo LC 214/2025</th><th>Efeito na reforma</th><th>cClassTrib ref.</th><th>CST ref.</th><th>Qtd.</th><th>Valor movimentado</th><th>Notas</th><th>Fornecedores</th><th>Carga atual (PIS+COFINS+IPI)</th><th>Alíq. CBS ef. 2033</th><th>Alíq. IBS Est. ef. 2033</th><th>Alíq. IBS Mun. ef. 2033</th><th>IBS+CBS 2033 estimado</th><th>Diferença 2033</th><th>Semáforo</th></tr>';
   b.innerHTML = vis.slice(0, 500).map(r =>
-    '<tr class="v253-ncm-row v253-sem-' + r.semaforo_cls + '" data-v253-k="' + escV253(r.chave) + '"><td><b>' + escV253(r.chave) + '</b></td><td>' + escV253(r.descricao) + '</td><td>' + escV253(r.anexo) + '</td><td class="v253-efeito">' + escV253(r.efeito) + '</td><td>' + escV253(r.cclasstrib) + '</td><td>' + escV253(r.cst) + '</td><td>' + (r.qtd ? brNumero(r.qtd, 2) : '—') + '</td><td><b>' + brl(r.valor_total) + '</b></td><td>' + r.notas + '</td><td>' + r.fornecedores + '</td><td>' + brl(r.carga_atual) + '</td><td>' + pctV253(r.aliq_cbs_ef) + '</td><td>' + pctV253(r.aliq_ibsE_ef) + '</td><td>' + pctV253(r.aliq_ibsM_ef) + '</td><td>' + brl(r.novo) + '</td><td class="' + (r.diferenca > 0 ? 'v253-neg' : 'v253-pos') + '"><b>' + brl(r.diferenca) + '</b></td><td><span class="v253-semaforo ' + r.semaforo_cls + '" title="' + escV253(r.semaforo_titulo) + '">' + r.semaforo + '</span></td></tr>'
+    '<tr class="v253-ncm-row v253-sem-' + r.semaforo_cls + '" data-v253-k="' + escV253(r.chave) + '"><td><b>' + escV253(r.chave) + '</b></td><td>' + escV253(r.descricao) + '</td><td>' + escV253(r.anexo) + '</td><td class="v253-efeito">' + escV253(r.efeito) + '</td><td>' + escV253(r.cclasstrib) + '</td><td>' + escV253(r.cst) + '</td><td>' + (r.qtd ? brNumero(r.qtd, 2) : '—') + '</td><td><b>' + brl(r.valor_total) + '</b></td><td>' + r.notas + '</td><td>' + r.fornecedores + '</td><td>' + brl(r.carga_atual) + '</td><td>' + pctV253(r.aliq_cbs_ef) + '</td><td>' + pctV253(r.aliq_ibsE_ef) + '</td><td>' + pctV253(r.aliq_ibsM_ef) + '</td><td>' + brl(r.novo_2033) + '</td><td class="' + (r.diferenca > 0 ? 'v253-neg' : 'v253-pos') + '"><b>' + brl(r.diferenca) + '</b></td><td><span class="v253-semaforo ' + r.semaforo_cls + '" title="' + escV253(r.semaforo_titulo) + '">' + r.semaforo + '</span></td></tr>'
   ).join('') || '<tr><td class="empty" colspan="17">Nenhum código para os filtros selecionados.</td></tr>';
-  $id('v253NcmInfo').textContent = rows.length ? 'Códigos analisados: ' + rows.length + '; exibindo ' + Math.min(vis.length, 500) + '. Valor movimentado: ' + brl(rows.reduce((a, r) => a + r.valor_total, 0)) + '. Alíquotas efetivas aplicam a redução única sobre o cronograma 2026–2033. Ano da análise: ' + ano + (ano === 2026 ? ' (ano de teste)' : '') + '.' : 'Nenhum documento processado.';
+  $id('v253NcmInfo').textContent = rows.length ? 'Códigos analisados: ' + rows.length + '; exibindo ' + Math.min(vis.length, 500) + '. Valor movimentado: ' + brl(rows.reduce((a, r) => a + r.valor_total, 0)) + '. Alíquotas efetivas aplicam a redução única sobre o cronograma 2026–2033.' : 'Nenhum documento processado.';
   b.querySelectorAll('.v253-ncm-row').forEach(tr => tr.addEventListener('click', e => {
     if (e.target.closest('a')) return;
     const k = tr.dataset.v253K, row = ncmCacheV253.find(x => x.chave === k);
@@ -839,10 +785,6 @@ style.textContent = [
   '.v276-ajuda dl{margin:6px 0 0;display:grid;grid-template-columns:minmax(150px,auto) 1fr;gap:5px 12px}.v276-ajuda dt{font-weight:700;color:#182936}.v276-ajuda dd{margin:0}',
   '.v276-exemplo{margin:10px 0 0;padding-top:8px;border-top:1px solid #E0E0E0}.v276-avisos{border-left:4px solid #F1C21B!important}.v276-avisos ul{margin:6px 0 0;padding-left:18px}.v276-avisos li{margin:5px 0}',
   '@media(max-width:1100px){.v276-ajuda{grid-template-columns:1fr}}',
-  '.v288-ano{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:100%;font-size:13px;font-weight:700;color:#123D60;white-space:nowrap}.v288-ano select{font-weight:400;min-width:0;max-width:100%}',
-  '.v288-tag{display:inline-block;margin-left:10px;padding:2px 10px;border:1px solid #123D60;border-radius:999px;font-size:12px;font-weight:700;color:#123D60;vertical-align:middle}',
-  /* a cor de fundo das tabelas das telas é forçada pelo tema (V268); o destaque do ano precisa valer por cima */
-  'html body .panel table.v253-timeline tr.v288-ano-sel td{background:#FFF4E5!important;font-weight:700}html body .panel table.v253-timeline tr.v288-ano-sel td:first-child{box-shadow:inset 4px 0 0 #F26A21}',
   '#v253FornTable td,#v253NcmTable td{font-size:12px}',
   '#v253FornTable td:nth-child(12),#v253NcmTable td:nth-child(8){white-space:nowrap}'
 ].join('');
@@ -857,8 +799,5 @@ window.V276_CARREGADO = true;
 window.v253FormatarExport = formatarExportV253;
 window.v253Planilhas = {ncm: planilhasNcmV253, fornecedores: planilhasFornV253, linhasFornecedores: () => fornecedoresCacheV253};
 window.v253TaxasAno = taxasAnoV253;
-/* V288 — ano da Análise por NCM/NBS */
-window.classificadorV288 = {ANOS: V253.ANOS.slice(), PADRAO: ANO_PADRAO_NCM_V253, ano: anoNcmV253, linhas: () => ncmCacheV253,
-  definir(a){ const el = $id('v253NcmAno'); if (!el || !V253.ANOS.includes(Number(a))) return false; el.value = String(Number(a)); renderNcmV253(); return true; }};
 window.v253Efeito = efeitoV253;
 })();

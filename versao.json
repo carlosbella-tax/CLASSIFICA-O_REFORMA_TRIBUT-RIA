@@ -1,5 +1,5 @@
 {
-  "versao": 289,
-  "data": "2026-12-01",
-  "descricao": "Relogio do tempo de processamento retirado da tela: o relogio flutuante nao aparece mais durante a carga dos documentos nem na validacao de planilhas"
+  "versao": 287,
+  "data": "2026-11-30",
+  "descricao": "Primeira tela com os quadros das analises: as oito analises saem do menu lateral e viram quadros na tela Carregar XML/PDF, com o nome e o indicador principal; o clique abre a tela completa e o botao Inicio, na barra do titulo, volta aos quadros"
 }

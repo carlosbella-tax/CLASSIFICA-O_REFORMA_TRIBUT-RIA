@@ -105,12 +105,6 @@ teste('o cabeçalho mudou (ordenação): a faixa é refeita com o texto novo',()
   tA.tHead.rows[1].cells[1].firstChild.textContent='Base de cálculo ';V.atualizar();
   assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[3].textContent),'Base de cálculo ▾');
 });
-teste('V288 — o cabeçalho mudou para um texto do mesmo tamanho (troca do ano da análise): a faixa também é refeita',()=>{
-  const c=tA.tHead.rows[1].cells[2],antes=c.textContent;
-  c.textContent='Ano 2029';V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),'Ano 2029');
-  c.textContent='Ano 2030';V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),'Ano 2030','mesmo tamanho e mesma largura: a faixa não pode ficar com o ano anterior');
-  c.textContent=antes;V.atualizar();assert.equal(norm(faixas()[0].querySelectorAll('.v284-cel')[4].textContent),norm(antes));
-});
 teste('grupo recolhido não ganha faixa; aberto, ganha; tela fechada perde a faixa',()=>{
   const tDet=d.getElementById('tDet'),grupo=d.getElementById('grupo');
   rolar(2100);assert.equal(faixas().length,0,'tabela dentro de <details> fechado');assert.equal(V.naTela(tDet),false);
@@ -176,7 +170,7 @@ teste('nada é alterado nos dados; módulo registrado e presente no arquivo gera
   assert.doesNotMatch(m284,/state\.|fetch\(|localStorage|sessionStorage/,'o módulo só lê a tela');
   const man=JSON.parse(fs.readFileSync(path.join(root,'src/manifest.json'),'utf8')),lista=JSON.stringify(man);
   assert.ok(lista.includes('src/js/modulos/147-v284-cabecalho-congelado.js'));
-  assert.ok(lista.includes('146-v289-camadas-barra-titulo.js')&&lista.indexOf('146-v289-camadas-barra-titulo.js')<lista.indexOf('147-v284-cabecalho-congelado.js')&&lista.indexOf('147-v284-cabecalho-congelado.js')<lista.indexOf('99-fechamento.js'));
+  assert.ok(lista.indexOf('146-v281-relogio-recolhe-ao-rolar.js')<lista.indexOf('147-v284-cabecalho-congelado.js')&&lista.indexOf('147-v284-cabecalho-congelado.js')<lista.indexOf('99-fechamento.js'));
   const dist=fs.readFileSync(path.join(root,'dist','index.html'),'utf8');
   assert.match(dist,/<title>Auditoria Reforma Tributária — V\d+<\/title>/);assert.ok(dist.includes('V284_CARREGADO'));assert.ok(dist.includes('v284-oque'));
 });

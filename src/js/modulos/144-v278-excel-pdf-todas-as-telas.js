@@ -64,13 +64,8 @@
       return [sec('Base de IBS/CBS',linhas,{pronto:true,chaves:['Código do item/serviço'],nota:NOTA_FILTRO})]}},
     calculoitem:{titulo:'Cálculo 2026 a 2033 por item',arquivo:'calculo_2026_2033_por_item',
       secoes:()=>dePlanilhas(window.classificadorV277&&window.classificadorV277.planilhas?window.classificadorV277.planilhas():[],['Documento','Item','Código'])},
-    ncmanalise:{titulo:'Análise por NCM/NBS — efeitos da Reforma',
-      /* V288 — fora de 2033, o nome do arquivo diz o ano da análise */
-      get arquivo(){const a=window.classificadorV288?window.classificadorV288.ano():2033;return 'analise_ncm'+(a===2033?'':'_ano_'+a)},secoes(){
-      const l=dePlanilhas(window.v253Planilhas?window.v253Planilhas.ncm():[],['chave']);
-      /* V288 — a impressão diz de que ano são as alíquotas e o impacto */
-      const a=window.classificadorV288?window.classificadorV288.ano():2033;
-      if(l.length)l[0].nota=('Ano da análise: '+a+(a===2026?' (ano de teste)':'')+'. '+txt($id('v253Rad'))).trim();return l}},
+    ncmanalise:{titulo:'Análise por NCM/NBS — efeitos da Reforma',arquivo:'analise_ncm',secoes(){
+      const l=dePlanilhas(window.v253Planilhas?window.v253Planilhas.ncm():[],['chave']);if(l.length)l[0].nota=txt($id('v253Rad'));return l}},
     fornecedores:{titulo:'Fornecedores e clientes',arquivo:'fornecedores_clientes',secoes(){
       const P=window.v253Planilhas,C=window.classificadorV270,l=dePlanilhas(P?P.fornecedores():[],['cnpj','nome_documento']);
       if(l.length&&C&&C.analisar&&C.linhasExcel){const f=typeof window.v253FormatarExport==='function'?window.v253FormatarExport:x=>x;
